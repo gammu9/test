@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mood palette</title>
+    <style>
+        :root {
+            --bg-color: #fbfcff; 
+            --text-color: #111111; 
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --border-color: #e5e7eb;
+            --transition-speed: 0.8s; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color var(--transition-speed) cubic-bezier(0.22, 1, 0.36, 1);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 5rem 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 300; 
+            letter-spacing: 0.05em;
+            text-transform: lowercase; 
+            margin-bottom: 0.8rem;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 3rem 2.5rem;
+            border-radius: 4px; 
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+        .input-group {
+            display: flex;
+            border-bottom: 1px solid #111; 
+            padding-bottom: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 1.1rem;
+            font-weight: 300;
+            outline: none;
+            color: var(--text-color);
+            padding: 0.5rem 0;
+        }
+
+        input[type="text"]::placeholder {
+            color: #aaa;
+        }
+
+        .btn-submit {
+            background: none;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            color: var(--text-color);
+            padding: 0.5rem 1rem;
+            transition: opacity 0.3s;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.6;
+        }
+
+        .result-box {
+            margin-top: auto; 
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            display: none;
+            animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .color-badge {
+            display: inline-block;
+            font-size: 1.3rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+        }
+
+        .color-code {
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: #666;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.05em;
+        }
+
+        .color-desc {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #555;
+            font-weight: 300;
+        }
+
+        .mood-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+
+        .mood-btn {
+            background: #fff;
+            color: #111;
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-size: 0.9rem;
+            font-weight: 400;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .mood-btn:hover {
+            border-color: #111;
+            background-color: #fafafa;
+        }
+
+        .palette-box {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-top: auto; 
+            padding-top: 2rem;
+            animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .palette-color {
+            height: 90px;
+            border-radius: 2px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 0.6rem;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .palette-color:hover {
+            transform: translateY(-4px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 3rem 1rem; }
+            header { margin-bottom: 2.5rem; }
+            header h1 { font-size: 2.2rem; }
+            .container { grid-template-columns: 1fr; gap: 2rem; }
+            .card { padding: 2rem 1.5rem; min-height: auto; }
+            .result-box { margin-top: 2rem; }
+            .palette-box { grid-template-columns: repeat(4, 1fr); margin-top: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>mood palette</h1>
+        <p>기록되지 않은 감정과 분위기를 선명한 색채로 마주하는 공간</p>
+    </header>
+
+    <div class="container">
+        <section class="card">
+            <h2>01. enter emotion</h2>
+            <div class="input-group">
+                <input type="text" id="emotionInput" placeholder="지금 느껴지는 감정을 입력하세요" onkeypress="if(event.keyCode==13) matchEmotion()">
+                <button class="btn-submit" onclick="matchEmotion()">MATCH</button>
+            </div>
+            
+            <div id="emotionResult" class="result-box">
+                <div id="resName" class="color-badge">Color Name</div>
+                <div id="resCode" class="color-code">#000000</div>
+                <p id="resDesc" class="color-desc">Description</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>02. select mood</h2>
+            <div class="mood-buttons">
+                <button class="mood-btn" onclick="matchMood('warm')">Warm Tangerine</button>
+                <button class="mood-btn" onclick="matchMood('forest')">Deep Forest</button>
+                <button class="mood-btn" onclick="matchMood('berry')">Muted Rose</button>
+                <button class="mood-btn" onclick="matchMood('cloud')">Nordic Blue</button>
+                <button class="mood-btn" onclick="matchMood('lemon')">Acid Lemon</button>
+                <button class="mood-btn" onclick="matchMood('dream')">Mystic Cosmic</button>
+            </div>
+            
+            <div id="paletteResult" class="palette-box"></div>
+        </section>
+    </div>
+
+    <script>
+        // 고정 키워드 기본값
+        const baseEmotions = {
+            "기쁨": { color: "#F4E3B1", name: "Soft Linen Yellow", desc: "기분 좋은 오후의 햇살이 리넨 커튼 사이로 스며들 때 느껴지는 은은하고 정제된 기쁨의 색입니다." },
+            "슬픔": { color: "#9EB7C2", name: "Misty Slate Blue", desc: "차분하게 가라앉은 안개 낀 새벽녘처럼, 마음을 조용히 위로하는 깊고 정적인 푸른빛입니다." },
+            "화남": { color: "#C97A7A", name: "Faded Brick Red", desc: "날카로운 분노를 정제된 아키텍처 톤으로 해석하여, 강렬하면서도 과하지 않은 무드를 제안합니다." },
+            "피곤": { color: "#D6D1CA", name: "Ash Concrete Grey", desc: "모든 소음이 차단된 미니멀한 공간에서의 완벽한 휴식과 방전을 의미하는 세련된 그레이입니다." }
+        };
+
+        const moodData = {
+            "warm": { mainBg: "#FAF4EE", colors: ["#E6C5B3", "#D1A694", "#BA8777", "#A16A5C"] },
+            "forest": { mainBg: "#EBF0EC", colors: ["#2C3E35", "#445C50", "#607A6D", "#82998C"] },
+            "berry": { mainBg: "#FAF0F2", colors: ["#D9A0A8", "#B87D85", "#965B63", "#753D44"] },
+            "cloud": { mainBg: "#F0F4F7", colors: ["#A3B8CC", "#7A94B3", "#527199", "#2E4E80"] },
+            "lemon": { mainBg: "#FAFCE8", colors: ["#DCE3A6", "#B9C278", "#97A14D", "#778028"] },
+            "dream": { mainBg: "#F5F0FA", colors: ["#BCA3CC", "#997AB3", "#775499", "#563280"] }
+        };
+
+        // 실시간 컬러 및 맞춤형 설명 매칭 시스템
+        function getCustomColorDetails(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            
+            const h = Math.abs(hash) % 360; 
+            const s = 40 + (Math.abs(hash) % 15); // 모던한 느낌을 주는 40~55% 채도
+            const l = 70 + (Math.abs(hash) % 10); // 화사하고 부드러운 70~80% 명도
+            const colorCode = `hsl(${h}, ${s}%, ${l}%)`;
+
+            let name = "";
+            let desc = "";
+
+            // 색상 영역(Hue)에 따른 맞춤형 텍스트 조합 알고리즘
+            if (h >= 0 && h < 30) {
+                name = `Muted Terracotta '${str}'`;
+                desc = `붉은 흙과 따스한 벽돌색을 닮은 무드입니다. 당신의 '${str}' 속에는 은근하게 피어오르는 내면의 강인함과 뜨거운 에너지가 깃들어 있습니다.`;
+            } else if (h >= 30 && h < 60) {
+                name = `Warm Apricot '${str}'`;
+                desc = `부드럽고 달콤한 살구빛 뉘앙스입니다. 따뜻한 온기가 감도는 이 색은 익숙한 편안함과 잔잔한 긍정의 신호를 내포하고 있습니다.`;
+            } else if (h >= 60 && h < 90) {
+                name = `Soft Olive '${str}'`;
+                desc = `은은한 레몬빛과 올리브 톤이 가미된 색조입니다. 지적이면서도 신선한 무드를 풍기며, 복잡한 생각들을 정돈해 주는 이성적인 균형감을 전달합니다.`;
+            } else if (h >= 90 && h < 160) {
+                name = `Botanical Sage '${str}'`;
+                desc = `싱그러운 정원과 숲을 연상시키는 내추럴 톤입니다. 자연의 강한 생명력처럼, 마음에 편안한 쉼표를 찍어주고 리프레시를 돕는 치유의 무드입니다.`;
+            } else if (h >= 160 && h < 200) {
+                name = `Pale Aqua '${str}'`;
+                desc = `맑게 갠 투명한 청록색 뉘앙스입니다. 정체된 감정을 시원하게 환기해 주며, 막힘 없이 흘러가는 넓은 바다와 같은 유연함을 지니고 있습니다.`;
+            } else if (h >= 200 && h < 260) {
+                name = `Dusty Ocean '${str}'`;
+                desc = `깊고 정적인 오션 블루 베이스입니다. 소음이 사라진 깊은 밤하늘처럼 이지적이며, 감정을 차분하게 가라앉히고 내면에 집중하게 만드는 색입니다.`;
+            } else if (h >= 260 && h < 320) {
+                name = `Hazy Lavender '${str}'`;
+                desc = `몽환적이고 감각적인 라벤더 퍼플 톤입니다. 평범한 일상을 예술적인 순간으로 바꾸는 힘이 있으며, 묘한 해방감과 창의적인 영감을 자극합니다.`;
+            } else {
+                name = `Vintage Rose '${str}'`;
+                desc = `톤다운된 우아한 무드의 로즈 핑크입니다. 거칠지 않고 부드러우며, 타인을 포용하는 다정함과 스스로를 소중히 여기는 섬세한 마음을 대변합니다.`;
+            }
+
+            return { color: colorCode, name: name, desc: desc };
+        }
+
+        function matchEmotion() {
+            const input = document.getElementById("emotionInput").value.trim();
+            const resultBox = document.getElementById("emotionResult");
+            
+            if (!input) return;
+
+            let color, name, desc;
+
+            if (baseEmotions[input]) {
+                color = baseEmotions[input].color;
+                name = baseEmotions[input].name;
+                desc = baseEmotions[input].desc;
+            } else {
+                // 실시간으로 추출된 색상 범주에 맞는 디테일 텍스트 할당
+                const generated = getCustomColorDetails(input);
+                color = generated.color;
+                name = generated.name;
+                desc = generated.desc;
+            }
+            
+            document.getElementById("resName").innerText = name;
+            document.getElementById("resCode").innerText = color;
+            document.getElementById("resDesc").innerText = desc;
+            
+            resultBox.style.display = "block";
+            document.body.style.backgroundColor = color;
+        }
+
+        function matchMood(moodKey) {
+            const paletteBox = document.getElementById("paletteResult");
+            const data = moodData[moodKey];
+            
+            paletteBox.innerHTML = "";
+            paletteBox.style.display = "grid";
+            
+            document.body.style.backgroundColor = data.mainBg;
+            
+            data.colors.forEach(color => {
+                const colorDiv = document.createElement("div");
+                colorDiv.className = "palette-color";
+                colorDiv.style.backgroundColor = color;
+                colorDiv.innerText = color.toUpperCase();
+                paletteBox.appendChild(colorDiv);
+            });
+        }
+    </script>
+</body>
+</html>
